@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Diagnostics;
 
 public static class Recursion
 {
@@ -15,7 +16,14 @@ public static class Recursion
     public static int SumSquaresRecursive(int n)
     {
         // TODO Start Problem 1
-        return 0;
+        if( n <= 1)
+        {
+            return 1; //base case, returning the result of 1^2
+        }
+        else
+        {
+            return n*n + SumSquaresRecursive(n-1); // Recursive loop
+        }
     }
 
     /// <summary>
@@ -40,6 +48,19 @@ public static class Recursion
     public static void PermutationsChoose(List<string> results, string letters, int size, string word = "")
     {
         // TODO Start Problem 2
+        if(size == 0) //when size is 0, word is ready to be added
+        {
+          results.Add(word); // base case is adding the resulting permutation word to the list
+        } else
+        {
+            for (var i = 0; i < letters.Length; i++)
+            {
+                var lettersLeft = letters.Remove(i,1); // gets letters remaining after addind current to the word
+                // size decreases by 1 each round, as it's the characters missing after adding the current one
+                // word + letters[i] adds the current letter as the last letter for the word
+                PermutationsChoose(results, lettersLeft, size - 1, word + letters[i]); // recursive call
+            }
+        }
     }
 
     /// <summary>
@@ -97,9 +118,18 @@ public static class Recursion
             return 4;
 
         // TODO Start Problem 3
+        if(remember is null)
+        {
+            remember = new Dictionary<int, decimal>();
+            remember[5] = 13;
+        }
+
+        if (remember.ContainsKey(s))
+            return remember[s];
 
         // Solve using recursion
-        decimal ways = CountWaysToClimb(s - 1) + CountWaysToClimb(s - 2) + CountWaysToClimb(s - 3);
+        decimal ways = CountWaysToClimb(s - 1, remember) + CountWaysToClimb(s - 2, remember) + CountWaysToClimb(s - 3, remember);
+        remember[s] = ways;
         return ways;
     }
 
@@ -119,6 +149,21 @@ public static class Recursion
     public static void WildcardBinary(string pattern, List<string> results)
     {
         // TODO Start Problem 4
+        int index = pattern.IndexOf("*"); // finds the first asterisk in the pattern
+        if (index >= 0)
+        {
+            char[] chars = pattern.ToCharArray(); //breaks the string appart to replace the first asterisk
+            chars[index] = '0'; // replaces the first asterisk for 0
+            string text0 = new string(chars); //reconstructs the string with the 0
+            WildcardBinary(text0, results); // recursive call with the 0
+            chars[index] = '1'; // replaces the first asterisk for 1
+            string text1 = new string(chars); //reconstructs the string with the 1
+            WildcardBinary(text1, results); // recursive call with the 1
+        }
+        else
+        {
+            results.Add(pattern); // BASE CASE. Adds the pattern to the list if there is no asterisk left. 
+        }
     }
 
     /// <summary>
@@ -134,10 +179,32 @@ public static class Recursion
         }
         
         // currPath.Add((1,2)); // Use this syntax to add to the current path
-
         // TODO Start Problem 5
         // ADD CODE HERE
 
+        if( x == 0 && y == 0)
+            currPath.Add((0,0)); // adds starting value to current path
+
+        if(maze.IsEnd(x,y))
+        {
+            results.Add(currPath.AsString()); // exit case when result is found. tupple already in current path from loop below
+        }
+        // checks cells to all 4 sides. Addes any valid move to alternate current path variable and
+        // branches recursively on all valid moves
+        else 
+        {
+            int[] xMoves = [-1, 1, 0, 0];
+            int[] yMoves = [0, 0, -1, 1];
+            for(int i = 0; i < 4; i++)
+            {
+                if (maze.IsValidMove(currPath, x + xMoves[i], y + yMoves[i]))
+                {
+                    List<ValueTuple<int, int>> copyPath = new List<ValueTuple<int, int>>(currPath);;
+                    copyPath.Add((x + xMoves[i], y + yMoves[i]));
+                    SolveMaze(results, maze, x + xMoves[i], y + yMoves[i], copyPath);
+                }
+            }
+        }
         // results.Add(currPath.AsString()); // Use this to add your path to the results array keeping track of complete maze solutions when you find the solution.
     }
 }
