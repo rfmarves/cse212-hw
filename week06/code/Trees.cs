@@ -1,3 +1,5 @@
+using System.Diagnostics;
+
 public static class Trees
 {
     /// <summary>
@@ -22,14 +24,14 @@ public static class Trees
     /// 'last'.
     /// For example, if the function was called on:
     ///
-    /// sortedNumbers = new[]{10, 20, 30, 40, 50, 60};
+    /// sortedNumbers = new[]{ 40, 50, 60};
     /// first = 0;
     /// last = 5;
     /// 
     /// then the value 30 (index 2 which is the middle) would be added 
     /// to the 'bst' (the insert function in the <see cref="BinarySearchTree"/> can be used
     /// to do this).   
-    ///
+    ///10, 20, 30,
     /// Subsequent recursive calls are made to insert the middle from the values 
     /// before 30 and the values after 30.  If done correctly, the order
     /// in which values are added (which results in a balanced bst) will be:
@@ -49,5 +51,20 @@ public static class Trees
     private static void InsertMiddle(int[] sortedNumbers, int first, int last, BinarySearchTree bst)
     {
         // TODO Start Problem 5
+        if ((last - first) <= 1)
+        {
+            for (int i = first; i <= last; i++)
+            {
+                bst.Insert(sortedNumbers[i]);   
+            } 
+        }
+        else
+        {
+            int middleSlot = first + (last - first) / 2;
+            // Debug.Print("middleSlot: " + middleSlot + ". recursive calls: ()");
+            bst.Insert(sortedNumbers[middleSlot]);
+            InsertMiddle(sortedNumbers, first, middleSlot-1, bst);
+            InsertMiddle(sortedNumbers, middleSlot + 1, last, bst);
+        }
     }
 }
